@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, Download, Send as SendIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useProfile, useRealProfile } from "@/lib/profile-context";
+import { useProfile } from "@/lib/profile-context";
 import { useFeatureFlag } from "@/lib/feature-flags-context";
 import { checklistDayISO, addDaysISO, weekStartOf } from "@/lib/dates";
 import { initials } from "@/lib/shift-status";
@@ -12,10 +12,6 @@ import { ChecklistLogTable } from "@/components/checklist-log-table";
 import { bg, border, fill, ink, inkSoft, navy, navyText, orange, orangeSoft } from "@/lib/design-tokens";
 
 const SECTIONS = ["Bar", "Still Room", "Restaurant", "Vav Bar", "Cellars", "Barista"];
-
-// Test checklists live here. Only real super-admins see this tab (checked
-// against the signed-in profile, not a "view as" preview).
-const TEST_SECTION = "Test (hidden)";
 
 type Item = {
   id: number;
@@ -39,8 +35,6 @@ const EMPTY_FORM = { id: null as number | null, title: "", items: "", weekly: fa
 
 export default function ChecklistsPage() {
   const profile = useProfile();
-  const realProfile = useRealProfile();
-  const visibleSections = realProfile.is_super_admin ? [...SECTIONS, TEST_SECTION] : SECTIONS;
   const isAdmin = profile.role === "admin";
   const checklistsEditEnabled = useFeatureFlag("checklists_edit");
   const pageAccessEnabled = useFeatureFlag("page_access_checklists");
@@ -349,7 +343,7 @@ export default function ChecklistsPage() {
   return (
     <Section title="Checklists" subtitle="Tap an item to mark it done">
       <div className="flex gap-1.5 overflow-x-auto mb-6 pb-1" style={{ scrollbarWidth: "thin" }}>
-        {visibleSections.map((s) => {
+        {SECTIONS.map((s) => {
           const active = s === section;
           return (
             <button
