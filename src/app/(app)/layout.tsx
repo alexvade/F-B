@@ -4,11 +4,6 @@ import { ProfileProvider } from "@/lib/profile-context";
 import { FeatureFlagsProvider } from "@/lib/feature-flags-context";
 import { ViewAsProvider } from "@/lib/view-as-context";
 import { NavShell } from "@/components/nav-shell";
-import { UnderReview } from "@/components/under-review";
-
-// Temporary: while the app is under IT review, only super-admins get in.
-// Remove this gate (and src/components/under-review.tsx) to reopen the app.
-const APP_UNDER_REVIEW = true;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -27,12 +22,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (!profile) {
     redirect("/login");
-  }
-
-  // Uses the real profile (not the "view as" preview), so a super-admin who
-  // previews another status still gets into the app.
-  if (APP_UNDER_REVIEW && !profile.is_super_admin) {
-    return <UnderReview />;
   }
 
   // Flags are resolved client-side now (see FeatureFlagsProvider), not here —
